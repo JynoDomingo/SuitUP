@@ -1,8 +1,81 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
-}
+﻿@model IEnumerable<Suit>
+@{ ViewData["Title"] = "Home"; }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="su-hero">
+    <div class="su-hero__copy">
+        <p class="su-kicker">Suit rental &middot; made for your next big moment</p>
+        <h1>Look sharp.<br /><em>Rent smart.</em></h1>
+        <p class="su-hero__body">Browse formal suits, check live availability, and reserve your fit in minutes.</p>
+        <div class="su-hero__actions">
+            <a class="btn btn-dark btn-lg" asp-controller="Suits" asp-action="Index">Browse the collection &rarr;</a>
+            <a class="btn-link-quiet" asp-controller="Home" asp-action="Index" asp-fragment="how">How renting works</a>
+        </div>
+    </div>
+    <div class="su-hero__panel" aria-hidden="true">
+        <span class="su-hero__mark">S</span>
+        <ul class="su-hero__list">
+            <li><b>01</b> Live availability</li>
+            <li><b>02</b> Blocked-date calendar</li>
+            <li><b>03</b> Confirmed by the boutique</li>
+        </ul>
+    </div>
+</section>
+
+<section class="su-section su-section--white" id="collection">
+    <div class="su-wrap">
+        <div class="su-sectionhead">
+            <div>
+                <p class="su-kicker">The collection</p>
+                <h2 class="su-title">Made to <em>show up.</em></h2>
+            </div>
+            <form asp-controller="Suits" asp-action="Index" method="get" class="su-search" role="search">
+                <input name="search" class="form-control" placeholder="Search suits..." aria-label="Search suits" />
+                <button class="btn btn-outline-dark" type="submit">Search</button>
+            </form>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="su-empty">
+                <h3>The collection is being prepared.</h3>
+                <p class="mb-0">No suits are listed yet. Please check back soon.</p>
+            </div>
+        }
+        else
+        {
+            <div class="su-grid">
+                @foreach (var s in Model)
+                {
+                    <partial name="_SuitCard" model="s" />
+                }
+            </div>
+            <div class="text-center mt-5">
+                <a class="btn btn-outline-dark" asp-controller="Suits" asp-action="Index">View the full catalog &rarr;</a>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="su-section su-section--green" id="how">
+    <div class="su-wrap">
+        <p class="su-kicker">How it works</p>
+        <h2 class="su-title">Rent in three steps.</h2>
+        <div class="su-steps">
+            <div class="su-step"><span class="su-step__num">01</span><h3>Choose a suit</h3><p>Photos, prices and styles in one catalog.</p></div>
+            <div class="su-step"><span class="su-step__num">02</span><h3>Pick your dates</h3><p>Unavailable dates are crossed out so you never double-book.</p></div>
+            <div class="su-step"><span class="su-step__num">03</span><h3>Get confirmed</h3><p>The boutique confirms your reservation and you get an in-app notification.</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="su-section" id="details">
+    <div class="su-wrap">
+        <p class="su-kicker">The details</p>
+        <h2 class="su-title">Know before <em>you book.</em></h2>
+        <div class="su-facts">
+            <div class="su-fact"><h3>Optional services</h3><p>Add resizing (&#8369;200), accessories (&#8369;400) or a custom alteration fee to your booking.</p></div>
+            <div class="su-fact"><h3>Pay a part to reserve</h3><p>Enter a down payment when you book. Your total and remaining balance update as you go.</p></div>
+            <div class="su-fact"><h3>Track your bookings</h3><p>See every reservation, its status and balance under My rentals, with notifications when it is confirmed.</p></div>
+        </div>
+    </div>
+</section>
