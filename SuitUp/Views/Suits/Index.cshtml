@@ -1,0 +1,43 @@
+﻿@model IEnumerable<Suit>
+@{ ViewData["Title"] = "Suit Catalog"; }
+
+<section class="su-page">
+    <div class="su-wrap">
+        <div class="su-pagehead">
+            <div>
+                <p class="su-kicker">The collection</p>
+                <h1 class="su-title">Suit <em>catalog</em></h1>
+            </div>
+            @if (User.IsInRole("Admin"))
+            {
+                <a class="btn btn-dark" asp-action="Create">Add suit</a>
+            }
+        </div>
+
+        <form method="get" class="su-search mb-4" role="search">
+            <input name="search" value="@ViewData["Search"]" class="form-control" placeholder="Search suits..." aria-label="Search suits" />
+            <button class="btn btn-outline-dark" type="submit">Search</button>
+            @if (!string.IsNullOrWhiteSpace(ViewData["Search"] as string))
+            {
+                <a class="btn btn-link-quiet align-self-center" asp-action="Index">Clear</a>
+            }
+        </form>
+
+        @if (!Model.Any())
+        {
+            <div class="su-empty">
+                <h3>No suits found</h3>
+                <p class="mb-0">Try a different search term.</p>
+            </div>
+        }
+        else
+        {
+            <div class="su-grid">
+                @foreach (var s in Model)
+                {
+                    <partial name="_SuitCard" model="s" />
+                }
+            </div>
+        }
+    </div>
+</section>
