@@ -1,0 +1,76 @@
+﻿@model SuitFormViewModel
+@{
+    var isNew = Model.SuitId == 0;
+    var hasImage = !string.IsNullOrEmpty(Model.ExistingImagePath);
+    ViewData["Title"] = isNew ? "Add Suit" : "Edit Suit";
+}
+
+<section class="su-page">
+    <div class="su-wrap" style="max-width: 760px;">
+        <div class="su-pagehead">
+            <div>
+                <p class="su-kicker">Admin &middot; catalog</p>
+                <h1 class="su-title">@(isNew ? "Add a suit" : "Edit suit")</h1>
+            </div>
+        </div>
+
+        <form asp-action="@(isNew ? "Create" : "Edit")" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+            <input type="hidden" asp-for="SuitId" />
+            <input type="hidden" asp-for="ExistingImagePath" />
+
+            <div class="su-panel">
+                <h2 class="su-panel__title">Suit information</h2>
+                <div class="mb-3">
+                    <label asp-for="SuitName" class="form-label"></label>
+                    <input asp-for="SuitName" class="form-control" />
+                    <span asp-validation-for="SuitName" class="text-danger"></span>
+                </div>
+                <div class="mb-0">
+                    <label asp-for="BasePrice" class="form-label"></label>
+                    <input asp-for="BasePrice" type="number" step="0.01" min="1" class="form-control" />
+                    <span asp-validation-for="BasePrice" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="su-panel">
+                <h2 class="su-panel__title">Suit image</h2>
+                <div class="su-preview mb-3">
+                    <img id="imgPreview" src="@Model.ExistingImagePath" alt="Suit image preview" class="@(hasImage ? "" : "d-none")" />
+                    <div id="imgPlaceholder" class="su-placeholder @(hasImage ? "d-none" : "")">No image</div>
+                </div>
+                @if (hasImage)
+                {
+                    <div class="form-text mb-2">Current image. Upload a new one to replace it.</div>
+                }
+                <label asp-for="ImageFile" class="form-label"></label>
+                <input asp-for="ImageFile" type="file" accept=".jpg,.jpeg,.png" class="form-control" />
+                <span asp-validation-for="ImageFile" class="text-danger"></span>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-dark btn-lg">Save suit</button>
+                <a class="btn btn-outline-dark btn-lg" asp-action="Index">Cancel</a>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            var input = document.getElementById('ImageFile');
+            var img = document.getElementById('imgPreview');
+            var placeholder = document.getElementById('imgPlaceholder');
+            if (!input || !img) return;
+            input.addEventListener('change', function () {
+                var file = input.files && input.files[0];
+                if (!file) return;
+                img.src = URL.createObjectURL(file);
+                img.classList.remove('d-none');
+                if (placeholder) placeholder.classList.add('d-none');
+            });
+        })();
+    </script>
+}
