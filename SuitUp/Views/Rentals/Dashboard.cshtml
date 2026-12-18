@@ -1,0 +1,72 @@
+﻿@model IEnumerable<Rental>
+@{ ViewData["Title"] = "Reservations Dashboard"; }
+
+<section class="su-page">
+    <div class="su-wrap" style="max-width: 1500px;">
+        <div class="su-pagehead">
+            <div>
+                <p class="su-kicker">Admin</p>
+                <h1 class="su-title">Reservations <em>dashboard</em></h1>
+            </div>
+            <form method="get" class="su-search" role="search">
+                <input name="search" value="@ViewData["Search"]" class="form-control" placeholder="Search by client name..." aria-label="Search by client name" />
+                <button class="btn btn-outline-dark" type="submit">Search</button>
+            </form>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="su-empty">
+                <h3>No reservations found</h3>
+                <p class="mb-0">Reservations will appear here once clients start booking.</p>
+            </div>
+        }
+        else
+        {
+            <div class="su-tablewrap table-responsive">
+                <table class="table table-striped table-sm su-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>ID</th><th>Suit ID</th><th>Suit</th><th>Dates</th><th>Resize</th><th>Custom fee</th><th>Accessories</th>
+                            <th>Base</th><th>Total</th><th>Down</th><th>Balance</th><th>Client</th><th>Contact</th><th>Status</th><th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model)
+                        {
+                            <tr>
+                                <td>@r.TransactionId</td>
+                                <td>@r.SuitId</td>
+                                <td>@r.Suit.SuitName</td>
+                                <td class="text-nowrap">@r.StartDate.ToString("M/d/yy") - @r.EndDate.ToString("M/d/yy")</td>
+                                <td>@(r.ResizingFee > 0 ? "Yes" : "No")</td>
+                                <td>&#8369;@r.CustomizationFee.ToString("N2")</td>
+                                <td>@(r.AccessoriesFee > 0 ? "Yes" : "No")</td>
+                                <td>&#8369;@r.BasePriceAtBooking.ToString("N2")</td>
+                                <td>&#8369;@r.TotalPrice.ToString("N2")</td>
+                                <td>&#8369;@r.DownPayment.ToString("N2")</td>
+                                <td>&#8369;@r.RemainingBalance.ToString("N2")</td>
+                                <td>@r.ClientName</td>
+                                <td>@r.ContactDetails</td>
+                                <td><span class="su-pill @(r.ReservationStatus == ReservationStatuses.Confirmed ? "su-pill--confirmed" : "su-pill--pending")">@r.ReservationStatus</span></td>
+                                <td class="text-nowrap">
+                                    @if (r.ReservationStatus != ReservationStatuses.Confirmed)
+                                    {
+                                        <form asp-action="Confirm" asp-route-id="@r.TransactionId" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-success btn-sm">Confirm</button>
+                                        </form>
+                                    }
+                                    <a class="btn btn-outline-primary btn-sm" asp-action="Edit" asp-route-id="@r.TransactionId">Edit</a>
+                                    <form asp-action="Delete" asp-route-id="@r.TransactionId" method="post" class="d-inline"
+                                          onsubmit="return confirm('Delete reservation #@r.TransactionId?');">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</section>
