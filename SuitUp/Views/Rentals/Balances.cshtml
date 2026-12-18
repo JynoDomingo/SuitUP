@@ -1,0 +1,59 @@
+﻿@model IEnumerable<Rental>
+@using System.Globalization
+@{ ViewData["Title"] = "Balance Re-evaluation"; }
+
+<section class="su-page">
+    <div class="su-wrap">
+        <div class="su-pagehead">
+            <div>
+                <p class="su-kicker">Admin</p>
+                <h1 class="su-title">Balance <em>re-evaluation</em></h1>
+                <p>Search a client by full name, then overwrite the outstanding balance. With no search, reservations with unpaid balances are shown.</p>
+            </div>
+            <form method="get" class="su-search" role="search">
+                <input name="search" value="@ViewData["Search"]" class="form-control" placeholder="Client full name..." aria-label="Client full name" />
+                <button class="btn btn-outline-dark" type="submit">Search</button>
+            </form>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="su-empty">
+                <h3>No matching reservations</h3>
+                <p class="mb-0">Nothing has an outstanding balance for this search.</p>
+            </div>
+        }
+        else
+        {
+            <div class="su-tablewrap table-responsive">
+                <table class="table table-striped su-table align-middle">
+                    <thead>
+                        <tr><th>ID</th><th>Client</th><th>Suit</th><th>Total</th><th>Down payment</th><th>Current balance</th><th style="min-width:230px">Set new balance</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model)
+                        {
+                            <tr>
+                                <td>@r.TransactionId</td>
+                                <td>@r.ClientName</td>
+                                <td>@r.Suit.SuitName</td>
+                                <td>&#8369;@r.TotalPrice.ToString("N2")</td>
+                                <td>&#8369;@r.DownPayment.ToString("N2")</td>
+                                <td>&#8369;@r.RemainingBalance.ToString("N2")</td>
+                                <td>
+                                    <form asp-action="UpdateBalance" method="post" class="d-flex gap-2">
+                                        <input type="hidden" name="id" value="@r.TransactionId" />
+                                        <input type="hidden" name="search" value="@ViewData["Search"]" />
+                                        <input name="newBalance" type="number" step="0.01" min="0" max="@r.TotalPrice.ToString("0.00", CultureInfo.InvariantCulture)"
+                                               value="@r.RemainingBalance.ToString("0.00", CultureInfo.InvariantCulture)" class="form-control form-control-sm" required />
+                                        <button type="submit" class="btn btn-dark btn-sm">Update</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</section>
