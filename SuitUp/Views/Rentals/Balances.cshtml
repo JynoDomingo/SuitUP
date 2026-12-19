@@ -8,7 +8,7 @@
             <div>
                 <p class="su-kicker">Admin</p>
                 <h1 class="su-title">Balance <em>re-evaluation</em></h1>
-                <p>Search a client by full name, then overwrite the outstanding balance. With no search, reservations with unpaid balances are shown.</p>
+                <p>Only approved reservations are listed. Enter the amount a client just paid and it is subtracted from their remaining balance. With no search, reservations with unpaid balances are shown.</p>
             </div>
             <form method="get" class="su-search" role="search">
                 <input name="search" value="@ViewData["Search"]" class="form-control" placeholder="Client full name..." aria-label="Client full name" />
@@ -20,7 +20,7 @@
         {
             <div class="su-empty">
                 <h3>No matching reservations</h3>
-                <p class="mb-0">Nothing has an outstanding balance for this search.</p>
+                <p class="mb-0">No approved reservation matches this search or has an outstanding balance.</p>
             </div>
         }
         else
@@ -28,7 +28,7 @@
             <div class="su-tablewrap table-responsive">
                 <table class="table table-striped su-table align-middle">
                     <thead>
-                        <tr><th>ID</th><th>Client</th><th>Suit</th><th>Total</th><th>Down payment</th><th>Current balance</th><th style="min-width:230px">Set new balance</th></tr>
+                        <tr><th>ID</th><th>Client</th><th>Suit</th><th>Total</th><th>Down payment</th><th>Current balance</th><th style="min-width:260px">Record payment (amount to subtract)</th></tr>
                     </thead>
                     <tbody>
                         @foreach (var r in Model)
@@ -41,13 +41,21 @@
                                 <td>&#8369;@r.DownPayment.ToString("N2")</td>
                                 <td>&#8369;@r.RemainingBalance.ToString("N2")</td>
                                 <td>
-                                    <form asp-action="UpdateBalance" method="post" class="d-flex gap-2">
-                                        <input type="hidden" name="id" value="@r.TransactionId" />
-                                        <input type="hidden" name="search" value="@ViewData["Search"]" />
-                                        <input name="newBalance" type="number" step="0.01" min="0" max="@r.TotalPrice.ToString("0.00", CultureInfo.InvariantCulture)"
-                                               value="@r.RemainingBalance.ToString("0.00", CultureInfo.InvariantCulture)" class="form-control form-control-sm" required />
-                                        <button type="submit" class="btn btn-dark btn-sm">Update</button>
-                                    </form>
+                                    @if (r.RemainingBalance > 0)
+                                    {
+                                        <form asp-action="RecordPayment" method="post" class="d-flex gap-2"
+                                              onsubmit="return confirm('Subtract this payment from reservation #@r.TransactionId?');">
+                                            <input type="hidden" name="id" value="@r.TransactionId" />
+                                            <input type="hidden" name="search" value="@ViewData["Search"]" />
+                                            <input name="amount" type="number" step="0.01" min="0.01" max="@r.RemainingBalance.ToString("0.00", CultureInfo.InvariantCulture)"
+                                                   placeholder="Amount paid" class="form-control form-control-sm" required />
+                                            <button type="submit" class="btn btn-dark btn-sm">Subtract</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="su-pill su-pill--confirmed">Fully paid</span>
+                                    }
                                 </td>
                             </tr>
                         }

@@ -10,7 +10,7 @@ namespace SuitUp.Controllers;
 public class SuitsController : Controller
 {
     private static readonly string[] AllowedExtensions = { ".jpg", ".jpeg", ".png" };
-    private const long MaxImageBytes = 2 * 1024 * 1024;
+    private const long MaxImageBytes = 5 * 1024 * 1024;
 
     private readonly ApplicationDbContext _db;
     private readonly IWebHostEnvironment _env;
@@ -147,7 +147,7 @@ public class SuitsController : Controller
         if (!AllowedExtensions.Contains(ext))
             ModelState.AddModelError(nameof(SuitFormViewModel.ImageFile), "Unsupported image format. Only JPG and PNG are allowed.");
         if (file.Length > MaxImageBytes)
-            ModelState.AddModelError(nameof(SuitFormViewModel.ImageFile), "Image must be 2 MB or smaller.");
+            ModelState.AddModelError(nameof(SuitFormViewModel.ImageFile), "Image must be 5 MB or smaller.");
     }
 
     private async Task<string> SaveImageAsync(IFormFile file)

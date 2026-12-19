@@ -44,6 +44,7 @@
                     <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
                     <input type="hidden" asp-for="TransactionId" />
                     <input type="hidden" asp-for="SuitId" />
+                    <input type="hidden" asp-for="ReturnTo" />
 
                     <div class="su-panel">
                         <h2 class="su-panel__title">1 &middot; Rental dates</h2>
@@ -53,7 +54,15 @@
                         <input type="hidden" id="EndDate" name="EndDate" value="@(Model.EndDate?.ToString("yyyy-MM-dd"))" />
                         <span asp-validation-for="StartDate" class="text-danger d-block"></span>
                         <span asp-validation-for="EndDate" class="text-danger d-block"></span>
-                        <div class="form-text">Crossed-out dates are unavailable (this includes the mandatory 1-day buffer).</div>
+                        <div class="su-legend" aria-label="Calendar legend">
+                            <span><i class="su-swatch su-swatch--reserved"></i>Reserved</span>
+                            <span><i class="su-swatch su-swatch--buffer"></i>1-day buffer (unavailable)</span>
+                            <span><i class="su-swatch su-swatch--selected"></i>Your selection</span>
+                        </div>
+                        <div class="su-reserved">
+                            <div class="su-reserved__title">Already reserved dates for this suit</div>
+                            <ul id="reservedList"><li class="text-muted">Loading...</li></ul>
+                        </div>
                     </div>
 
                     <div class="su-panel">
@@ -73,10 +82,89 @@
                     </div>
 
                     <div class="su-panel">
-                        <h2 class="su-panel__title">3 &middot; Optional services</h2>
+                        <h2 class="su-panel__title">3 &middot; Size</h2>
+                        <div class="su-sizes" role="group" aria-label="Standard jacket sizes">
+                            <button type="button" class="su-size-btn" data-size="s" aria-expanded="false" aria-controls="sizeInfo-s">S</button>
+                            <button type="button" class="su-size-btn" data-size="m" aria-expanded="false" aria-controls="sizeInfo-m">M</button>
+                            <button type="button" class="su-size-btn" data-size="l" aria-expanded="false" aria-controls="sizeInfo-l">L</button>
+                            <button type="button" class="su-size-btn" data-size="xl" aria-expanded="false" aria-controls="sizeInfo-xl">XL&ndash;3XL+</button>
+                        </div>
+                        <div class="su-size-info" id="sizeInfo-s" role="region" aria-label="Small (S)" hidden>
+                            <h3 class="su-size-info__title">Small (S)</h3>
+                            <dl class="su-size-info__grid">
+                                <div><dt>Chest</dt><dd>36&ndash;38 in (91&ndash;97 cm)</dd></div>
+                                <div><dt>Waist</dt><dd>30&ndash;32 in (76&ndash;81 cm)</dd></div>
+                                <div><dt>Shoulder</dt><dd>16.5&ndash;17.5 in (42&ndash;44 cm)</dd></div>
+                            </dl>
+                        </div>
+                        <div class="su-size-info" id="sizeInfo-m" role="region" aria-label="Medium (M)" hidden>
+                            <h3 class="su-size-info__title">Medium (M)</h3>
+                            <dl class="su-size-info__grid">
+                                <div><dt>Chest</dt><dd>38&ndash;40 in (97&ndash;102 cm)</dd></div>
+                                <div><dt>Waist</dt><dd>32&ndash;34 in (81&ndash;86 cm)</dd></div>
+                                <div><dt>Shoulder</dt><dd>17.5&ndash;18.5 in (44&ndash;47 cm)</dd></div>
+                            </dl>
+                        </div>
+                        <div class="su-size-info" id="sizeInfo-l" role="region" aria-label="Large (L)" hidden>
+                            <h3 class="su-size-info__title">Large (L)</h3>
+                            <dl class="su-size-info__grid">
+                                <div><dt>Chest</dt><dd>42&ndash;44 in (107&ndash;112 cm)</dd></div>
+                                <div><dt>Waist</dt><dd>36&ndash;38 in (91&ndash;97 cm)</dd></div>
+                                <div><dt>Shoulder</dt><dd>18.5&ndash;19.5 in (47&ndash;50 cm)</dd></div>
+                            </dl>
+                        </div>
+                        <div class="su-size-info" id="sizeInfo-xl" role="region" aria-label="Plus / Extended (XL&ndash;3XL+)" hidden>
+                            <h3 class="su-size-info__title">Plus / Extended (XL&ndash;3XL+)</h3>
+                            <dl class="su-size-info__grid">
+                                <div><dt>Chest</dt><dd>46&ndash;54+ in (117&ndash;137+ cm)</dd></div>
+                                <div><dt>Waist</dt><dd>40&ndash;48+ in (102&ndash;122+ cm)</dd></div>
+                                <div><dt>Shoulder</dt><dd>19.5&ndash;21+ in (50&ndash;53+ cm)</dd></div>
+                            </dl>
+                        </div>
+                        <input type="hidden" asp-for="Size" />
+                        <div id="sizeError" class="text-danger" hidden>Please select a size.</div>
+                        <span asp-validation-for="Size" class="text-danger d-block"></span>
+                        <div class="form-text">Pick a size to see its chest, waist and shoulder ranges.</div>
+                    </div>
+
+                    <div class="su-panel">
+                        <h2 class="su-panel__title">4 &middot; Optional services</h2>
                         <div class="form-check mb-2">
                             <input asp-for="Resizing" class="form-check-input" />
                             <label asp-for="Resizing" class="form-check-label"></label> <span class="text-muted">(+&#8369;200)</span>
+                        </div>
+                        <div class="su-fitting" id="fittingDetails" hidden>
+                            <p class="su-fitting__intro">Tell us your measurements so we can tailor the fit. Type in either unit and the other converts automatically (1 in = 2.54 cm).</p>
+                            <div class="su-fitting__field">
+                                <label class="form-label" for="ChestCm">Chest</label>
+                                <div class="input-group">
+                                    <input asp-for="ChestCm" type="number" step="any" min="60" max="200" class="form-control" placeholder="cm" aria-label="Chest in centimetres" />
+                                    <span class="input-group-text">cm</span>
+                                    <input id="ChestIn" type="number" step="any" class="form-control" placeholder="inches" aria-label="Chest in inches" />
+                                    <span class="input-group-text">in</span>
+                                </div>
+                                <span asp-validation-for="ChestCm" class="text-danger"></span>
+                            </div>
+                            <div class="su-fitting__field">
+                                <label class="form-label" for="WaistCm">Waist</label>
+                                <div class="input-group">
+                                    <input asp-for="WaistCm" type="number" step="any" min="50" max="200" class="form-control" placeholder="cm" aria-label="Waist in centimetres" />
+                                    <span class="input-group-text">cm</span>
+                                    <input id="WaistIn" type="number" step="any" class="form-control" placeholder="inches" aria-label="Waist in inches" />
+                                    <span class="input-group-text">in</span>
+                                </div>
+                                <span asp-validation-for="WaistCm" class="text-danger"></span>
+                            </div>
+                            <div class="su-fitting__field">
+                                <label class="form-label" for="ShoulderCm">Shoulder</label>
+                                <div class="input-group">
+                                    <input asp-for="ShoulderCm" type="number" step="any" min="30" max="80" class="form-control" placeholder="cm" aria-label="Shoulder in centimetres" />
+                                    <span class="input-group-text">cm</span>
+                                    <input id="ShoulderIn" type="number" step="any" class="form-control" placeholder="inches" aria-label="Shoulder in inches" />
+                                    <span class="input-group-text">in</span>
+                                </div>
+                                <span asp-validation-for="ShoulderCm" class="text-danger"></span>
+                            </div>
                         </div>
                         <div class="form-check mb-3">
                             <input asp-for="Accessories" class="form-check-input" />
@@ -88,10 +176,11 @@
                     </div>
 
                     <div class="su-panel">
-                        <h2 class="su-panel__title">4 &middot; Payment</h2>
+                        <h2 class="su-panel__title">5 &middot; Payment</h2>
                         <label asp-for="DownPayment" class="form-label"></label>
                         <input asp-for="DownPayment" type="number" step="0.01" min="0" class="form-control" />
                         <span asp-validation-for="DownPayment" class="text-danger"></span>
+                        <div class="form-text">Set to half of the total price by default. The minimum is &#8369;<span id="minDownOut">0.00</span> (50% of the total).</div>
                     </div>
 
                     <div class="su-total">
@@ -107,7 +196,14 @@
                         }
                         else
                         {
-                            <a class="btn btn-outline-dark btn-lg" asp-controller="Rentals" asp-action="Dashboard">Cancel</a>
+                            @if (Model.ReturnTo == "History")
+                            {
+                                <a class="btn btn-outline-dark btn-lg" asp-controller="Rentals" asp-action="SuitHistory">Cancel</a>
+                            }
+                            else
+                            {
+                                <a class="btn btn-outline-dark btn-lg" asp-controller="Rentals" asp-action="Dashboard">Cancel</a>
+                            }
                         }
                     </div>
                 </form>
@@ -132,34 +228,155 @@
                 ? [new Date(startEl.value + 'T00:00:00'), new Date(endEl.value + 'T00:00:00')] : null;
 
             const url = '/Rentals/BlockedDates?suitId=' + suitId + (exclude ? '&exclude=' + exclude : '');
-            fetch(url).then(r => r.json()).then(blocked => {
+            const listEl = document.getElementById('reservedList');
+            const pretty = s => new Date(s + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+            // Text list under the calendar: every upcoming reserved date range of this suit.
+            function showReserved(blocked) {
+                const today = iso(new Date());
+                const upcoming = blocked.filter(b => b.reservedTo >= today)
+                    .sort((x, y) => x.reservedFrom.localeCompare(y.reservedFrom));
+                listEl.innerHTML = '';
+                if (!upcoming.length) {
+                    const li = document.createElement('li');
+                    li.className = 'text-muted';
+                    li.textContent = 'No upcoming reservations - every date is open.';
+                    listEl.appendChild(li);
+                    return;
+                }
+                upcoming.forEach(function (b) {
+                    const li = document.createElement('li');
+                    const tag = document.createElement('span');
+                    tag.className = 'su-pill su-pill--reserved';
+                    tag.textContent = 'Reserved';
+                    li.appendChild(tag);
+                    li.appendChild(document.createTextNode(' ' + pretty(b.reservedFrom) + (b.reservedFrom === b.reservedTo ? '' : ' - ' + pretty(b.reservedTo))));
+                    listEl.appendChild(li);
+                });
+            }
+
+            // Colour each calendar day: booked dates = Reserved, the day around them = buffer.
+            function markDay(blocked, dayElem) {
+                const key = iso(dayElem.dateObj);
+                if (blocked.some(b => key >= b.reservedFrom && key <= b.reservedTo)) {
+                    dayElem.classList.add('su-day-reserved');
+                    dayElem.title = 'Already reserved';
+                } else if (blocked.some(b => key >= b.from && key <= b.to)) {
+                    dayElem.classList.add('su-day-buffer');
+                    dayElem.title = 'Unavailable (1-day buffer)';
+                }
+            }
+
+            function startPicker(blocked) {
                 flatpickr('#dateRange', {
                     mode: 'range',
                     dateFormat: 'n/j/y',
                     minDate: exclude ? undefined : 'today',
-                    disable: blocked,
+                    disable: blocked.map(b => ({ from: b.from, to: b.to })),
                     defaultDate: initial,
+                    onDayCreate: function (dObj, dStr, fp, dayElem) { markDay(blocked, dayElem); },
                     onChange: function (selected) {
                         if (selected.length === 2) { startEl.value = iso(selected[0]); endEl.value = iso(selected[1]); }
                         else { startEl.value = ''; endEl.value = ''; }
                     }
                 });
+            }
+
+            fetch(url).then(r => r.json()).then(function (blocked) {
+                showReserved(blocked);
+                startPicker(blocked);
+            }).catch(function () {
+                listEl.innerHTML = '<li class="text-muted">Could not load the reserved dates.</li>';
+                startPicker([]);
             });
 
             const q = id => document.getElementById(id);
+            const isNewBooking = @(isNew ? "true" : "false");
+
+            // ----- Size: pick a size button (selects it and opens its info); click it again to collapse the info -----
+            const sizeEl = q('Size');
+            const sizeBtns = document.querySelectorAll('.su-size-btn');
+            function showSize(key, open) {
+                sizeBtns.forEach(function (b) {
+                    const mine = b.dataset.size === key;
+                    b.classList.toggle('is-active', mine);
+                    b.setAttribute('aria-expanded', (mine && open) ? 'true' : 'false');
+                    q('sizeInfo-' + b.dataset.size).hidden = !(mine && open);
+                });
+            }
+            sizeBtns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const key = btn.dataset.size;
+                    const collapse = btn.classList.contains('is-active') && btn.getAttribute('aria-expanded') === 'true';
+                    sizeEl.value = key.toUpperCase();
+                    q('sizeError').hidden = true;
+                    showSize(key, !collapse);
+                });
+            });
+            if (sizeEl.value) showSize(sizeEl.value.toLowerCase(), true);
+            sizeEl.form.addEventListener('submit', function (e) {
+                if (!sizeEl.value) { e.preventDefault(); q('sizeError').hidden = false; q('sizeError').scrollIntoView({ block: 'center' }); }
+            });
+
+            // ----- Fitting services: measurement dropdown with live cm <-> inches conversion -----
+            const r1 = n => (Math.round(n * 10) / 10).toFixed(1);
+            const fitBox = q('fittingDetails'), fitCheck = q('Resizing');
+            const fitPairs = [['ChestCm', 'ChestIn'], ['WaistCm', 'WaistIn'], ['ShoulderCm', 'ShoulderIn']];
+            fitPairs.forEach(function (pair) {
+                const cm = q(pair[0]), inch = q(pair[1]);
+                cm.addEventListener('input', function () {
+                    const v = parseFloat(cm.value);
+                    inch.value = isNaN(v) ? '' : r1(v / 2.54);
+                });
+                inch.addEventListener('input', function () {
+                    const v = parseFloat(inch.value);
+                    cm.value = isNaN(v) ? '' : r1(v * 2.54);
+                });
+                const start = parseFloat(cm.value);
+                if (!isNaN(start)) inch.value = r1(start / 2.54);
+            });
+            // Hidden measurements are disabled so they are neither validated nor posted when Fitting services is off.
+            function syncFitting() {
+                const on = fitCheck.checked;
+                fitBox.hidden = !on;
+                fitPairs.forEach(function (pair) { pair.forEach(function (id) { q(id).disabled = !on; }); });
+            }
+            fitCheck.addEventListener('change', syncFitting);
+            syncFitting();
+
+            // ----- Totals + down payment (defaults to, and never goes below, 50% of the total) -----
+            const downEl = q('DownPayment');
+            const minOut = q('minDownOut');
+            let downTouched = !isNewBooking;
+            const totalNow = () => basePrice
+                + (q('Resizing').checked ? 200 : 0)
+                + (q('Accessories').checked ? 400 : 0)
+                + (parseFloat(q('CustomizationFee').value) || 0);
+            const halfOf = t => Math.ceil(Math.round(t * 100) / 2) / 100;
+
             function recalc() {
-                const total = basePrice
-                    + (q('Resizing').checked ? 200 : 0)
-                    + (q('Accessories').checked ? 400 : 0)
-                    + (parseFloat(q('CustomizationFee').value) || 0);
-                const down = parseFloat(q('DownPayment').value) || 0;
+                const total = totalNow();
+                const half = halfOf(total);
+                downEl.min = half.toFixed(2);
+                downEl.setAttribute('data-msg-min', 'Down payment must be at least half of the total price (\u20B1' + half.toFixed(2) + ').');
+                minOut.textContent = half.toFixed(2);
+                if (!downTouched) downEl.value = half.toFixed(2);
+                const down = parseFloat(downEl.value) || 0;
                 q('totalOut').textContent = total.toFixed(2);
                 q('balanceOut').textContent = Math.max(total - down, 0).toFixed(2);
             }
-            ['Resizing', 'Accessories', 'CustomizationFee', 'DownPayment'].forEach(id => {
+            ['Resizing', 'Accessories', 'CustomizationFee'].forEach(id => {
                 q(id).addEventListener('input', recalc);
                 q(id).addEventListener('change', recalc);
             });
+            downEl.addEventListener('input', function () { downTouched = true; recalc(); });
+            downEl.addEventListener('change', function () {
+                const half = halfOf(totalNow());
+                if ((parseFloat(downEl.value) || 0) < half) downEl.value = half.toFixed(2);
+                recalc();
+            });
+            // A re-displayed form that already holds a higher down payment keeps it.
+            if (isNewBooking && (parseFloat(downEl.value) || 0) > halfOf(totalNow()) + 0.004) downTouched = true;
             recalc();
         })();
     </script>

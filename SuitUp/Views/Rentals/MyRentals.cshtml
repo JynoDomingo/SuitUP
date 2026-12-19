@@ -24,7 +24,7 @@
             <div class="su-tablewrap table-responsive">
                 <table class="table table-striped su-table align-middle">
                     <thead>
-                        <tr><th>#</th><th>Suit</th><th>Dates</th><th>Total</th><th>Down payment</th><th>Balance</th><th>Status</th></tr>
+                        <tr><th>#</th><th>Suit</th><th>Dates</th><th>Size</th><th>Total</th><th>Down payment</th><th>Balance</th><th>Status</th><th></th></tr>
                     </thead>
                     <tbody>
                         @foreach (var r in Model)
@@ -33,10 +33,20 @@
                                 <td>@r.TransactionId</td>
                                 <td>@r.Suit.SuitName</td>
                                 <td class="text-nowrap">@r.StartDate.ToString("M/d/yy") - @r.EndDate.ToString("M/d/yy")</td>
+                                <td class="text-nowrap">@r.Size</td>
                                 <td>&#8369;@r.TotalPrice.ToString("N2")</td>
                                 <td>&#8369;@r.DownPayment.ToString("N2")</td>
                                 <td>&#8369;@r.RemainingBalance.ToString("N2")</td>
-                                <td><span class="su-pill @(r.ReservationStatus == ReservationStatuses.Confirmed ? "su-pill--confirmed" : "su-pill--pending")">@r.ReservationStatus</span></td>
+                                <td><partial name="_StatusPill" model="r.ReservationStatus" /></td>
+                                <td class="text-nowrap">
+                                    @if (!r.IsCancelled && !r.IsReturned && r.StartDate.Date >= DateTime.Today)
+                                    {
+                                        <form asp-action="Cancel" asp-route-id="@r.TransactionId" method="post" class="d-inline"
+                                              onsubmit="return confirm('Cancel reservation #@r.TransactionId? The dates will be released for other clients.');">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Cancel booking</button>
+                                        </form>
+                                    }
+                                </td>
                             </tr>
                         }
                     </tbody>

@@ -1,0 +1,139 @@
+﻿@model SuitHistoryViewModel
+@{ ViewData["Title"] = "Suit History"; }
+
+<section class="su-page">
+    <div class="su-wrap" style="max-width: 1500px;">
+        <div class="su-pagehead">
+            <div>
+                <p class="su-kicker">Admin</p>
+                <h1 class="su-title">Suit <em>history</em></h1>
+                <p>Every approved or cancelled transaction of each suit, one history per month. A suit is <strong>Out</strong> while it is with the client and can only be marked <strong>In</strong> (back in inventory) once that client's balance is &#8369;0.00.</p>
+            </div>
+            <form method="get" asp-action="SuitHistory" class="su-search" role="search">
+                <input type="hidden" name="month" value="@Model.SelectedMonth" />
+                <select name="suitId" class="form-select" aria-label="Filter by suit" onchange="this.form.submit()">
+                    <option value="">All suits</option>
+                    @foreach (var s in Model.Suits)
+                    {
+                        <option value="@s.SuitId" selected="@(Model.SuitId == s.SuitId)">@s.SuitName</option>
+                    }
+                </select>
+                <noscript><button class="btn btn-outline-dark" type="submit">Filter</button></noscript>
+            </form>
+        </div>
+
+        <div class="su-months" aria-label="History months">
+            @foreach (var m in Model.Months)
+            {
+                <a class="su-month @(m.Value == Model.SelectedMonth ? "is-active" : "")" asp-action="SuitHistory" asp-route-month="@m.Value" asp-route-suitId="@Model.SuitId">@m.Label</a>
+            }
+        </div>
+
+        <div class="su-stats">
+            <div><strong>@Model.TotalEntries</strong><span>Transactions in @Model.SelectedMonthLabel</span></div>
+            <div><strong>@Model.OutCount</strong><span>Out (with client)</span></div>
+            <div><strong>@Model.InCount</strong><span>In (returned)</span></div>
+            <div><strong>@Model.CancelledCount</strong><span>Cancelled</span></div>
+        </div>
+
+        @if (!Model.Groups.Any())
+        {
+            <div class="su-empty">
+                <h3>No transactions in @Model.SelectedMonthLabel</h3>
+                <p class="mb-0">Approved and cancelled reservations that start in this month appear here. Pending reservations stay on the Dashboard until they are approved.</p>
+            </div>
+        }
+        else
+        {
+            foreach (var g in Model.Groups)
+            {
+                <div class="su-panel su-panel--table">
+                    <h2 class="su-panel__title">@g.Suit.SuitName <small class="text-muted">&middot; @g.Entries.Count @(g.Entries.Count == 1 ? "transaction" : "transactions")</small></h2>
+                    <div class="su-tablewrap table-responsive">
+                        <table class="table table-striped table-sm su-table su-table--history align-middle">
+                            <thead>
+                                <tr>
+                                    <th>ID</th><th>Client</th><th>Contact</th><th>Dates</th><th>Size</th><th>Total</th><th>Paid</th><th>Balance</th>
+                                    <th>Reservation</th><th>Suit status</th><th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var e in g.Entries)
+                                {
+                                    <tr>
+                                        <td>@e.TransactionId</td>
+                                        <td>@e.ClientName</td>
+                                        <td>@e.ContactDetails</td>
+                                        <td class="text-nowrap">@e.StartDate.ToString("M/d/yy") - @e.EndDate.ToString("M/d/yy")</td>
+                                        <td>@e.Size</td>
+                                        <td>&#8369;@e.TotalPrice.ToString("N2")</td>
+                                        <td>&#8369;@((e.TotalPrice - e.RemainingBalance).ToString("N2"))</td>
+                                        <td>&#8369;@e.RemainingBalance.ToString("N2")</td>
+                                        <td><partial name="_StatusPill" model="e.ReservationStatus" /></td>
+                                        <td>
+                                            <span class="su-pill @(e.InventoryState == InventoryStates.In ? "su-pill--in" : "su-pill--out")">@e.InventoryState</span>
+                                            @if (e.IsCancelled)
+                                            {
+                                                <small class="text-muted d-block">never left inventory</small>
+                                            }
+                                            else if (e.IsReturned && e.ReturnedAt.HasValue)
+                                            {
+                                                <small class="text-muted d-block text-nowrap">returned @e.ReturnedAt.Value.ToString("M/d/yy")</small>
+                                            }
+                                        </td>
+                                        <td class="text-nowrap">
+                                            @if (!e.IsCancelled && !e.IsReturned)
+                                            {
+                                                if (e.RemainingBalance == 0)
+                                                {
+                                                    <form asp-action="SetReturned" method="post" class="d-inline">
+                                                        <input type="hidden" name="id" value="@e.TransactionId" />
+                                                        <input type="hidden" name="returned" value="true" />
+                                                        <partial name="_HistoryContext" model="Model" />
+                                                        <button type="submit" class="btn btn-success btn-sm">Mark In</button>
+                                                    </form>
+                                                }
+                                                else
+                                                {
+                                                    <button type="button" class="btn btn-outline-secondary btn-sm" disabled
+                                                            title="Balance must be &#8369;0.00 first (currently &#8369;@e.RemainingBalance.ToString("N2"))">Mark In</button>
+                                                }
+                                            }
+                                            else if (!e.IsCancelled && e.IsReturned)
+                                            {
+                                                <form asp-action="SetReturned" method="post" class="d-inline">
+                                                    <input type="hidden" name="id" value="@e.TransactionId" />
+                                                    <input type="hidden" name="returned" value="false" />
+                                                    <partial name="_HistoryContext" model="Model" />
+                                                    <button type="submit" class="btn btn-outline-dark btn-sm">Mark Out</button>
+                                                </form>
+                                            }
+
+                                            @if (!e.IsCancelled)
+                                            {
+                                                <a class="btn btn-outline-primary btn-sm" asp-action="Edit" asp-route-id="@e.TransactionId" asp-route-returnTo="History">Edit</a>
+                                            }
+                                            @if (!e.IsCancelled && !e.IsReturned)
+                                            {
+                                                <form asp-action="Cancel" asp-route-id="@e.TransactionId" method="post" class="d-inline"
+                                                      onsubmit="return confirm('Cancel reservation #@e.TransactionId? Its dates will be released on the calendar.');">
+                                                    <partial name="_HistoryContext" model="Model" />
+                                                    <button type="submit" class="btn btn-outline-warning btn-sm">Cancel</button>
+                                                </form>
+                                            }
+                                            <form asp-action="Delete" asp-route-id="@e.TransactionId" method="post" class="d-inline"
+                                                  onsubmit="return confirm('Remove transaction #@e.TransactionId from the history? This cannot be undone.');">
+                                                <partial name="_HistoryContext" model="Model" />
+                                                <button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</section>

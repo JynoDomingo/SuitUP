@@ -12,12 +12,18 @@ public interface IPricingService
 {
     decimal CalculateTotal(decimal basePrice, bool resizing, decimal customizationFee, bool accessories);
     RentalPricing Calculate(decimal basePrice, bool resizing, decimal customizationFee, bool accessories, decimal downPayment);
+    decimal MinimumDownPayment(decimal totalPrice);
 }
 
 public class PricingService : IPricingService
 {
     public const decimal ResizingCharge = 200m;
     public const decimal AccessoriesCharge = 400m;
+    public const decimal MinimumDownPaymentRatio = 0.5m;
+
+    /// <summary>The down payment can never be less than half of the total price (rounded up to the centavo).</summary>
+    public decimal MinimumDownPayment(decimal totalPrice)
+        => Math.Round(totalPrice * MinimumDownPaymentRatio, 2, MidpointRounding.AwayFromZero);
 
     public decimal CalculateTotal(decimal basePrice, bool resizing, decimal customizationFee, bool accessories)
     {
@@ -34,8 +40,8 @@ public class PricingService : IPricingService
     {
         var total = CalculateTotal(basePrice, resizing, customizationFee, accessories);
 
-        if (downPayment < 0 || downPayment > total)
-            throw new ArgumentOutOfRangeException(nameof(downPayment), "Down payment must be between 0 and the total price.");
+        if (downPayment < MinimumDownPayment(total) || downPayment > total)
+            throw new ArgumentOutOfRangeException(nameof(downPayment), "Down payment must be between half of the total price and the total price.");
 
         return new RentalPricing(
             resizing ? ResizingCharge : 0m,
