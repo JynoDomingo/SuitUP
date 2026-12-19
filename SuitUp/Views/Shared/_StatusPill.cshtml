@@ -1,0 +1,10 @@
+﻿@model string
+@{
+    var css = Model switch
+    {
+        ReservationStatuses.Confirmed => "su-pill--confirmed",
+        ReservationStatuses.Cancelled => "su-pill--cancelled",
+        _ => "su-pill--pending"
+    };
+}
+<span class="su-pill @css">@Model</span>

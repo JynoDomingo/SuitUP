@@ -1,0 +1,65 @@
+﻿@model RegisterViewModel
+@{ ViewData["Title"] = "Create account"; }
+
+<section class="su-page">
+    <div class="su-wrap" style="max-width: 1000px;">
+        <div class="su-auth">
+            <div class="su-auth__side">
+                <div>
+                    <p class="su-kicker" style="color:#d9d6c8">Join SuitUp</p>
+                    <h2>Reserve your fit <em>in minutes.</em></h2>
+                </div>
+                <ul>
+                    <li>Live availability</li>
+                    <li>Track every reservation</li>
+                </ul>
+            </div>
+            <div class="su-auth__form">
+                <h1>Create an account</h1>
+                <form asp-action="Register" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="FullName" class="form-label"></label>
+                            <input asp-for="FullName" class="form-control" />
+                            <span asp-validation-for="FullName" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="PhoneNumber" class="form-label"></label>
+                            <input asp-for="PhoneNumber" class="form-control" maxlength="11" inputmode="numeric" placeholder="09XXXXXXXXX" />
+                            <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" autocomplete="email" placeholder="name@gmail.com" />
+                        <div class="form-text">Gmail or Yahoo addresses only.</div>
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Address" class="form-label"></label>
+                        <input asp-for="Address" class="form-control" />
+                        <span asp-validation-for="Address" class="text-danger"></span>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Password" class="form-label"></label>
+                            <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                            <span asp-validation-for="Password" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="ConfirmPassword" class="form-label"></label>
+                            <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+                            <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="form-text mb-4">At least 8 characters with upper/lower case, a digit and a symbol.</div>
+                    <button type="submit" class="btn btn-dark w-100 btn-lg">Create account &rarr;</button>
+                    <p class="mt-3 mb-0 text-center small text-muted">Already registered? <a asp-action="Login">Log in</a></p>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

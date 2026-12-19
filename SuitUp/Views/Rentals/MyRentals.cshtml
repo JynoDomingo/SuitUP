@@ -1,0 +1,57 @@
+﻿@model IEnumerable<Rental>
+@{ ViewData["Title"] = "My Rentals"; }
+
+<section class="su-page">
+    <div class="su-wrap">
+        <div class="su-pagehead">
+            <div>
+                <p class="su-kicker">Your account</p>
+                <h1 class="su-title">My <em>rentals</em></h1>
+            </div>
+            <a class="btn btn-outline-dark" asp-controller="Suits" asp-action="Index">Book another suit</a>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="su-empty">
+                <h3>No bookings yet</h3>
+                <p>When you reserve a suit it will appear here with its status and balance.</p>
+                <a class="btn btn-dark" asp-controller="Suits" asp-action="Index">Browse the catalog</a>
+            </div>
+        }
+        else
+        {
+            <div class="su-tablewrap table-responsive">
+                <table class="table table-striped su-table align-middle">
+                    <thead>
+                        <tr><th>#</th><th>Suit</th><th>Dates</th><th>Size</th><th>Total</th><th>Down payment</th><th>Balance</th><th>Status</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model)
+                        {
+                            <tr>
+                                <td>@r.TransactionId</td>
+                                <td>@r.Suit.SuitName</td>
+                                <td class="text-nowrap">@r.StartDate.ToString("M/d/yy") - @r.EndDate.ToString("M/d/yy")</td>
+                                <td class="text-nowrap">@r.Size</td>
+                                <td>&#8369;@r.TotalPrice.ToString("N2")</td>
+                                <td>&#8369;@r.DownPayment.ToString("N2")</td>
+                                <td>&#8369;@r.RemainingBalance.ToString("N2")</td>
+                                <td><partial name="_StatusPill" model="r.ReservationStatus" /></td>
+                                <td class="text-nowrap">
+                                    @if (!r.IsCancelled && !r.IsReturned && r.StartDate.Date >= DateTime.Today)
+                                    {
+                                        <form asp-action="Cancel" asp-route-id="@r.TransactionId" method="post" class="d-inline"
+                                              onsubmit="return confirm('Cancel reservation #@r.TransactionId? The dates will be released for other clients.');">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Cancel booking</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</section>
