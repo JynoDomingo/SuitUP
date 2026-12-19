@@ -1,0 +1,30 @@
+﻿@model Suit
+
+<article class="su-card h-100">
+    <a class="su-card__media" asp-controller="Suits" asp-action="Details" asp-route-id="@Model.SuitId" aria-label="View @Model.SuitName">
+        @if (!string.IsNullOrEmpty(Model.ImagePath))
+        {
+            <img src="@Model.ImagePath" alt="@Model.SuitName" loading="lazy" />
+        }
+        else
+        {
+            <div class="su-placeholder">No image</div>
+        }
+    </a>
+    <div class="su-card__body">
+        <h3 class="su-card__title"><a asp-controller="Suits" asp-action="Details" asp-route-id="@Model.SuitId">@Model.SuitName</a></h3>
+        <p class="su-price">&#8369;@Model.BasePrice.ToString("N2") <small>base rental</small></p>
+        <div class="su-card__actions">
+            <a class="btn btn-outline-dark btn-sm" asp-controller="Suits" asp-action="Details" asp-route-id="@Model.SuitId">Details</a>
+            <a class="btn btn-dark btn-sm" asp-controller="Rentals" asp-action="Create" asp-route-suitId="@Model.SuitId">Book &rarr;</a>
+            @if (User.IsInRole("Admin"))
+            {
+                <a class="btn btn-outline-primary btn-sm" asp-controller="Suits" asp-action="Edit" asp-route-id="@Model.SuitId">Edit</a>
+                <form asp-controller="Suits" asp-action="Delete" asp-route-id="@Model.SuitId" method="post" class="d-inline"
+                      onsubmit="return confirm('Delete this suit? This cannot be undone.');">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                </form>
+            }
+        </div>
+    </div>
+</article>

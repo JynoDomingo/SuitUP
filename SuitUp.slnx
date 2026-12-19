@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="SuitUp.Tests/SuitUp.Tests.csproj" />
+  <Project Path="SuitUp/SuitUp.csproj" />
+</Solution>
