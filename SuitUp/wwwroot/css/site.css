@@ -185,6 +185,32 @@ a { text-underline-offset: 3px; }
 /* ---------- Panels (forms) ---------- */
 .su-panel { background: var(--su-white); border: 1px solid var(--su-line); border-radius: 10px; padding: 26px; margin-bottom: 20px; }
 .su-panel__title { margin: 0 0 16px; font-family: 'DM Sans', system-ui, sans-serif; font-size: .64rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--su-sage); }
+/* ---------- Fitting measurements dropdown ---------- */
+.su-fitting { background: #efede4; border: 1px solid var(--su-line); border-radius: 8px; padding: 16px 20px; margin: 0 0 16px; animation: su-drop .18s ease-out; }
+.su-fitting[hidden] { display: none; }
+.su-fitting__intro { font-size: .8rem; color: var(--su-muted); margin: 0 0 12px; }
+.su-fitting__field { margin-bottom: 12px; }
+.su-fitting__field:last-child { margin-bottom: 0; }
+
+/* ---------- Size guide buttons + info dropdown ---------- */
+.su-sizes { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.su-size-btn {
+    flex: 1 1 110px; padding: .7rem 1rem; background: var(--su-white); color: var(--su-green);
+    border: 1px solid var(--su-line); border-radius: 6px; font-weight: 700; letter-spacing: .08em; cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
+}
+.su-size-btn:hover { border-color: var(--su-sage); }
+.su-size-btn:focus-visible { outline: 0; box-shadow: 0 0 0 .2rem rgba(98, 107, 92, .25); }
+.su-size-btn.is-active { background: var(--su-green); color: var(--su-white); border-color: var(--su-green); }
+.su-size-info { background: #efede4; border: 1px solid var(--su-line); border-radius: 8px; padding: 16px 20px; margin-bottom: 16px; animation: su-drop .18s ease-out; }
+.su-size-info[hidden] { display: none; }
+.su-size-info__title { font-size: 1.05rem; margin: 0 0 10px; color: var(--su-green); }
+.su-size-info__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 20px; margin: 0; }
+@media (max-width: 575.98px) { .su-size-info__grid { grid-template-columns: 1fr; } }
+.su-size-info__grid dt { font-size: .64rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--su-sage); margin-bottom: 2px; }
+.su-size-info__grid dd { margin: 0; font-size: .9rem; color: var(--su-ink); }
+@keyframes su-drop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
 .su-total { background: #efede4; border: 1px solid var(--su-line); border-radius: 8px; padding: 16px 20px; margin-bottom: 20px; }
 .su-total div { display: flex; justify-content: space-between; gap: 12px; }
 .su-total strong { font-size: 1.1rem; color: var(--su-green); }
@@ -204,7 +230,9 @@ a { text-underline-offset: 3px; }
 @media (max-width: 767.98px) { .su-auth { grid-template-columns: 1fr; } .su-auth__side { display: none; } }
 
 /* ---------- Tables ---------- */
-.su-tablewrap { background: var(--su-white); border: 1px solid var(--su-line); border-radius: 10px; overflow: hidden; }
+/* overflow-x:auto (not hidden) so wide tables get a horizontal scrollbar instead of being clipped */
+.su-tablewrap { background: var(--su-white); border: 1px solid var(--su-line); border-radius: 10px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
+.su-table--wide { min-width: 1650px; }
 .su-table { --bs-table-bg: var(--su-white); --bs-table-striped-bg: #f6f4ec; --bs-table-border-color: var(--su-line); margin: 0; font-size: .85rem; }
 .su-table thead th {
     background: var(--su-green); color: #f8f5ed; font-size: .62rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
@@ -214,6 +242,34 @@ a { text-underline-offset: 3px; }
 .su-pill { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: .68rem; font-weight: 700; letter-spacing: .05em; }
 .su-pill--confirmed { background: #dfe8d9; color: var(--su-green); }
 .su-pill--pending { background: #f1e4cf; color: #7a5a2b; }
+.su-pill--cancelled, .su-pill--reserved { background: #f3d9d4; color: #8a2f22; }
+.su-pill--out { background: #f1e4cf; color: #7a5a2b; }
+.su-pill--in { background: #dfe8d9; color: var(--su-green); }
+
+/* ---------- Suit history ---------- */
+.su-table--history { min-width: 1250px; }
+.su-panel--table { padding: 20px; }
+.su-panel--table .su-panel__title small { font-weight: 400; font-size: .8rem; }
+.su-months { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 18px; }
+.su-month { white-space: nowrap; padding: 7px 16px; border: 1px solid var(--su-line); border-radius: 20px; background: var(--su-white); color: var(--su-ink); text-decoration: none; font-size: .85rem; font-weight: 600; }
+.su-month:hover { border-color: var(--su-sage); color: var(--su-ink); }
+.su-month.is-active { background: var(--su-green); border-color: var(--su-green); color: #f8f5ed; }
+.su-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 22px; }
+.su-stats > div { background: var(--su-white); border: 1px solid var(--su-line); border-radius: 10px; padding: 14px 18px; }
+.su-stats strong { display: block; font-size: 1.6rem; line-height: 1.1; }
+.su-stats span { color: var(--su-muted); font-size: .78rem; }
+
+/* ---------- Booking calendar legend + reserved dates ---------- */
+.su-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; font-size: .8rem; color: var(--su-muted); }
+.su-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.su-swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid transparent; }
+.su-swatch--reserved { background: #f3d9d4; border-color: #e3b9b1; }
+.su-swatch--buffer { background: #f1e4cf; border-color: #e0cba6; }
+.su-swatch--selected { background: var(--su-green); }
+.su-reserved { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--su-line); }
+.su-reserved__title { font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--su-muted); margin-bottom: 8px; }
+.su-reserved ul { list-style: none; margin: 0; padding: 0; font-size: .88rem; }
+.su-reserved li { padding: 4px 0; }
 
 /* ---------- Notifications ---------- */
 .su-notice { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 16px 20px; background: var(--su-white); border: 1px solid var(--su-line); border-radius: 8px; margin-bottom: 10px; }
@@ -234,3 +290,12 @@ a { text-underline-offset: 3px; }
 .flatpickr-day.selected:hover, .flatpickr-day.startRange:hover, .flatpickr-day.endRange:hover { background: var(--su-green); border-color: var(--su-green); color: #fff; }
 .flatpickr-day.inRange { background: #e7e6dd; border-color: #e7e6dd; box-shadow: -5px 0 0 #e7e6dd, 5px 0 0 #e7e6dd; }
 .flatpickr-day.today { border-color: var(--su-gold); }
+/* dates already booked by another client / the mandatory buffer around them */
+.flatpickr-day.su-day-reserved,
+.flatpickr-day.su-day-reserved:hover,
+.flatpickr-day.su-day-reserved.flatpickr-disabled,
+.flatpickr-day.su-day-reserved.flatpickr-disabled:hover { background: #f3d9d4; border-color: #f3d9d4; color: #8a2f22; font-weight: 700; text-decoration: line-through; cursor: not-allowed; }
+.flatpickr-day.su-day-buffer,
+.flatpickr-day.su-day-buffer:hover,
+.flatpickr-day.su-day-buffer.flatpickr-disabled,
+.flatpickr-day.su-day-buffer.flatpickr-disabled:hover { background: #f1e4cf; border-color: #f1e4cf; color: #7a5a2b; text-decoration: line-through; cursor: not-allowed; }

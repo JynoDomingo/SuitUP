@@ -33,6 +33,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 // Dependency Injection (SOLID: depend on abstractions)
 builder.Services.AddScoped<IPricingService, PricingService>();
 builder.Services.AddScoped<IAvailabilityService, AvailabilityService>();
+builder.Services.AddScoped<IReservationService, ReservationService>();
 
 builder.Services.AddControllersWithViews(options =>
 {

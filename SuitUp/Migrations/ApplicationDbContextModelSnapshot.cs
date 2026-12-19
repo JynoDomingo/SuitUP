@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261218111859_InitialCreate";
+    public override string LastMigrationId => "20261218223412_InitialCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -281,6 +281,12 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<decimal>("AccessoriesFee")
                     .HasColumnType("decimal(18,2)");
 
+                b.Property<DateTime?>("CancelledAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<decimal?>("ChestCm")
+                    .HasColumnType("decimal(6,1)");
+
                 b.Property<string>("ClientName")
                     .IsRequired()
                     .HasMaxLength(100)
@@ -300,6 +306,9 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime>("EndDate")
                     .HasColumnType("date");
 
+                b.Property<bool>("IsReturned")
+                    .HasColumnType("bit");
+
                 b.Property<decimal>("RemainingBalance")
                     .HasColumnType("decimal(18,2)");
 
@@ -310,6 +319,17 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<decimal>("ResizingFee")
                     .HasColumnType("decimal(18,2)");
+
+                b.Property<DateTime?>("ReturnedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<decimal?>("ShoulderCm")
+                    .HasColumnType("decimal(6,1)");
+
+                b.Property<string>("Size")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("nvarchar(10)");
 
                 b.Property<DateTime>("StartDate")
                     .HasColumnType("date");
@@ -323,6 +343,9 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("UserId")
                     .IsRequired()
                     .HasColumnType("nvarchar(450)");
+
+                b.Property<decimal?>("WaistCm")
+                    .HasColumnType("decimal(6,1)");
 
                 b.HasKey("TransactionId");
 

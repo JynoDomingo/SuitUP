@@ -15,7 +15,7 @@ public class SuitFormViewModel
     [Display(Name = "Base Rental Price")]
     public decimal BasePrice { get; set; }
 
-    [Display(Name = "Suit Image (JPG or PNG, max 2 MB)")]
+    [Display(Name = "Suit Image (JPG or PNG, max 5 MB)")]
     public IFormFile? ImageFile { get; set; }
 
     public string? ExistingImagePath { get; set; }

@@ -32,7 +32,8 @@
                     </div>
                     <div class="mb-3">
                         <label asp-for="Email" class="form-label"></label>
-                        <input asp-for="Email" class="form-control" autocomplete="email" />
+                        <input asp-for="Email" class="form-control" autocomplete="email" placeholder="name@gmail.com" />
+                        <div class="form-text">Gmail or Yahoo addresses only.</div>
                         <span asp-validation-for="Email" class="text-danger"></span>
                     </div>
                     <div class="mb-3">

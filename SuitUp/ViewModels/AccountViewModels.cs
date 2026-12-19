@@ -4,8 +4,14 @@ namespace SuitUp.ViewModels;
 
 public class RegisterViewModel
 {
+    // Only Gmail and Yahoo addresses can register. Written with explicit [Gg]-style classes (no inline (?i) flag)
+    // so the very same pattern also works in the browser through jQuery unobtrusive validation.
+    public const string AllowedEmailPattern =
+        @"^[A-Za-z0-9._%+\-]+@(?:[Gg][Mm][Aa][Ii][Ll]\.[Cc][Oo][Mm]|[Yy][Aa][Hh][Oo][Oo]\.[Cc][Oo][Mm](?:\.[Pp][Hh])?)$";
+
     [Required(ErrorMessage = "Email is required.")]
     [EmailAddress(ErrorMessage = "Please enter a valid email address.")]
+    [RegularExpression(AllowedEmailPattern, ErrorMessage = "Only Gmail (@gmail.com) and Yahoo (@yahoo.com, @yahoo.com.ph) addresses are accepted.")]
     public string Email { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Full name is required.")]
